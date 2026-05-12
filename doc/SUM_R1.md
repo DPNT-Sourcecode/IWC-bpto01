@@ -16,12 +16,16 @@ Implement `sum(a, b) -> int` for integers **a, b** in **0–100** (inclusive per
 
 - **File:** `lib/solutions/SUM/sum_solution.py`
 - **Class:** `SumSolution` with **`compute(self, x, y)`** — must keep this shape (wired in `entry_point_mapping.py`).
-- **Logic:** return `x + y`. No extra validation required by the spec.
+- **Variables:** `x` and `y` are the two addends passed in from the runner.
+- **Before adding:** confirm both values are **numeric** (recommended: `int`, or `float` only when it represents a whole number; **reject `bool`** so `True`/`False` are not treated as `1`/`0` unless you explicitly choose otherwise).
+- **On failure:** raise **`TypeError`** or **`ValueError`** with a **short, explicit message** (no bare `except`, no fake numeric results). That is the graceful path: clear failure for operators and visible failed requests if bad data appears.
+- **On success:** return the sum as an **`int`** (normal server cases stay in the 0–100 spec domain).
 
 ## Local tests
 
 - **File:** `test/solution_tests/SUM/test_sum_solution.py`
-- Covers edge cases (0, 100) and a few interior pairs via `@pytest.mark.parametrize`.
+- Parametrized **valid** cases (edges 0 and 100, symmetry, a few interior pairs).
+- **`pytest.raises`** for **non-numeric** operands (e.g. `None`, `str`, list) matching the implementation’s exception type.
 
 From **project top level** (`accelerate_runner/`, next to `doc/`, `lib/`, `test/`):
 
@@ -34,3 +38,4 @@ $env:PYTHONPATH = "lib"; python -m pytest -q test/solution_tests/SUM/
 1. Run `send_command_to_server.py` (with `PYTHONPATH=lib`).
 2. **`start`**, then **`deploy`** when ready.
 3. Watch console for failed requests.
+
