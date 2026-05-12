@@ -13,3 +13,22 @@ Natural-language briefs can **sound** like one rule while the **tests** encode a
 - **Read literal phrases carefully** — e.g. “hello to the **world**” meant the exact string `Hello, World!`, not “hello to the **name** you were given.”
 - **Parameters can be red herrings** — an argument may exist for API shape or future rounds while round 1 expects a **fixed** or **special-case** answer.
 - **Use failed deploys as signal** — Expected vs Actual in the console is the ground truth; update the plan doc and tests to match before guessing again.
+
+## Pre-deploy review (landmines and over-engineering)
+
+Use this checklist on every round before **`deploy`** (copy a subset into the round’s execution plan if useful).
+
+**Landmines**
+
+- Round constraints still respected (e.g. “do not change logic yet”, penalties)?
+- Natural-language vs automated expectations (literal phrases, unused parameters)?
+- One source of truth for shared constants (timestamps, format strings)?
+- Test harness vs production path (types, `dict` vs dataclass) — same behaviour, different wrappers?
+- Stubs or “obvious bugs” — change only when the challenge or feedback says so?
+
+**Over-engineering**
+
+- Smallest change that meets the spec; no speculative “future proofing”?
+- No redundant tests or abstractions unless they clarify documented behaviour?
+- Prefer extending existing patterns (`run_queue`, parametrized cases) over new frameworks?
+

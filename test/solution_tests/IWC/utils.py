@@ -45,10 +45,6 @@ def call_age() -> QueueActionBuilder:
     return QueueActionBuilder("age")
 
 
-def call_purge() -> QueueActionBuilder:
-    return QueueActionBuilder("purge")
-
-
 def call_dequeue() -> QueueActionBuilder:
     return QueueActionBuilder(
         "dequeue",
@@ -84,8 +80,8 @@ __all__ = [
     "call_enqueue",
     "call_size",
     "call_age",
-    "call_purge",
     "call_dequeue",
     "run_queue",
 ]
+
 
