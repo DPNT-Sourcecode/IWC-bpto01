@@ -10,14 +10,31 @@ from runner.user_input_action import get_user_input
 """
   ~~~~~~~~~~ Running the system: ~~~~~~~~~~~~~
  
+    Use the repository root (the folder that contains `lib/` and `test/`) as
+    the working directory so paths like `test/solution_tests/` resolve.
+
     From IDE:
-       Run this file from the IDE.
- 
-    From command line:
+       Run this file from the IDE (ensure `lib` is on PYTHONPATH / module path).
+
+    From command line (Unix / macOS):
        PYTHONPATH=lib python lib/send_command_to_server.py
- 
-    To run your unit tests locally:
+
+    From command line (Windows PowerShell):
+       $env:PYTHONPATH = "lib"; python lib/send_command_to_server.py
+
+    From command line (Windows CMD):
+       set PYTHONPATH=lib&& python lib/send_command_to_server.py
+
+    To run your unit tests locally (same working directory as above):
+
+    Unix / macOS:
        PYTHONPATH=lib python -m pytest -q test/solution_tests/
+
+    Windows PowerShell:
+       $env:PYTHONPATH = "lib"; python -m pytest -q test/solution_tests/
+
+    Windows CMD:
+       set PYTHONPATH=lib&& python -m pytest -q test/solution_tests/
  
   ~~~~~~~~~~ The workflow ~~~~~~~~~~~~~
  
@@ -85,3 +102,4 @@ ChallengeSession\
     .with_config(Utils.get_config())\
     .with_action_provider(lambda: get_user_input(sys.argv[1:]))\
     .start()
+
