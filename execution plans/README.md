@@ -31,4 +31,3 @@ Use this checklist on every round before **`deploy`** (copy a subset into the ro
 - Smallest change that meets the spec; no speculative “future proofing”?
 - No redundant tests or abstractions unless they clarify documented behaviour?
 - Prefer extending existing patterns (`run_queue`, parametrized cases) over new frameworks?
-

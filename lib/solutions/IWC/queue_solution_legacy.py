@@ -90,14 +90,27 @@ class Queue:
             return datetime.fromisoformat(timestamp).replace(tzinfo=None)
         return timestamp
 
+    def _enqueue_respecting_dedup(self, task: TaskSubmission) -> None:
+        """Append ``task`` while enforcing at most one (user_id, provider); keep earliest timestamp."""
+        metadata = task.metadata
+        metadata.setdefault("priority", Priority.NORMAL)
+        metadata.setdefault("group_earliest_timestamp", MAX_TIMESTAMP)
+
+        key = (task.user_id, task.provider)
+        matching = [t for t in self._queue if t.user_id == key[0] and t.provider == key[1]]
+        pool = matching + [task]
+        winner = min(
+            pool,
+            key=lambda t: (self._timestamp_for_task(t), 0 if t is not task else 1),
+        )
+        self._queue[:] = [t for t in self._queue if (t.user_id, t.provider) != key]
+        self._queue.append(winner)
+
     def enqueue(self, item: TaskSubmission) -> int:
         tasks = [*self._collect_dependencies(item), item]
 
         for task in tasks:
-            metadata = task.metadata
-            metadata.setdefault("priority", Priority.NORMAL)
-            metadata.setdefault("group_earliest_timestamp", MAX_TIMESTAMP)
-            self._queue.append(task)
+            self._enqueue_respecting_dedup(task)
         return self.size
 
     def dequeue(self):

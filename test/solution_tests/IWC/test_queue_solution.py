@@ -59,6 +59,17 @@ def test_iwc_r1_example_dependency_resolution() -> None:
     ])
 
 
+def test_iwc_r2_example_deduplication() -> None:
+    """IWC_R2 Example — duplicate (user_id, provider) keeps earliest timestamp; size unchanged."""
+    run_queue([
+        call_enqueue("bank_statements", 1, _TS_NOON).expect(1),
+        call_enqueue("bank_statements", 1, _TS_NEWER).expect(1),
+        call_enqueue("id_verification", 1, _TS_NEWER).expect(2),
+        call_dequeue().expect("bank_statements", 1),
+        call_dequeue().expect("id_verification", 1),
+    ])
+
+
 def test_dequeue_empty_returns_none() -> None:
     assert QueueSolutionEntrypoint().dequeue() is None
 
@@ -75,5 +86,3 @@ def test_purge_clears_queue() -> None:
     assert q.purge() is True
     assert q.size() == 0
     assert q.dequeue() is None
-
-

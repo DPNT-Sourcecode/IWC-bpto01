@@ -1,5 +1,7 @@
 # IWC Round 1 — The Legacy Queue
 
+> **Next round:** [IWC_R2.md](./IWC_R2.md) — task deduplication; legacy code may be edited.
+
 Design notes for [challenges/IWC_R1.txt](../challenges/IWC_R1.txt). Tests: `test/solution_tests/IWC/`.
 
 Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](./README.md#working-standards).
@@ -81,5 +83,4 @@ Run this pass before **`deploy`** (and after any edit). See also [README — Pre
 - [x] Optional: `purge` clears + `size` 0; `dequeue` on empty → `None`; `age` matches current legacy.
 - [x] `pytest` green for `test/solution_tests/IWC/`
 - [x] Pre-deploy review (landmines + over-engineering) for this round
-- [ ] **`deploy`** (no production logic edits for R1)
-
+- [x] **`deploy`** (no production logic edits for R1)

@@ -46,4 +46,3 @@ Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](.
 - [x] Add `test/solution_tests/HLO/test_hello_solution.py`
 - [x] Pytest green for `HLO/`
 - [ ] `deploy` in server console; adjust format if feedback requires it
-

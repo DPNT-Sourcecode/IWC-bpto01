@@ -45,4 +45,3 @@ What we deliberately guarded against for **HLO_R2**:
 - [x] Implement personalized `hello` in `hello_solution.py`
 - [x] Tests updated for R2
 - [ ] `deploy` when ready
-
