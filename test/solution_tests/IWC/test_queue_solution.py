@@ -85,12 +85,26 @@ def test_iwc_r3_example_deprioritize_bank_statements() -> None:
     ])
 
 
+def test_iwc_r4_example_queue_age() -> None:
+    """IWC_R4 Example — age is seconds between oldest and newest task timestamps."""
+    ts_a = "2025-10-20 12:00:00"
+    ts_b = "2025-10-20 12:05:00"
+    run_queue([
+        call_enqueue("id_verification", 1, ts_a).expect(1),
+        call_age().expect(0),
+        call_enqueue("id_verification", 2, ts_b).expect(2),
+        call_age().expect(300),
+    ])
+
+
 def test_dequeue_empty_returns_none() -> None:
-    assert QueueSolutionEntrypoint().dequeue() is None
+    q = QueueSolutionEntrypoint()
+    assert q.age() == 0
+    assert q.dequeue() is None
 
 
 def test_purge_clears_queue() -> None:
-    """Legacy `age()` stays 0; `purge()` clears; `dequeue()` is then empty."""
+    """Single-task age is 0; purge clears; dequeue then returns None."""
     q = QueueSolutionEntrypoint()
     assert q.age() == 0
     n = q.enqueue(
@@ -101,4 +115,5 @@ def test_purge_clears_queue() -> None:
     assert q.purge() is True
     assert q.size() == 0
     assert q.dequeue() is None
+
 

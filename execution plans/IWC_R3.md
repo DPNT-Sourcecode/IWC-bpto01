@@ -1,5 +1,7 @@
 # IWC Round 3 — Deprioritizing bank statements
 
+> **Next round:** [IWC_R4.md](./IWC_R4.md) — real **`age()`** (oldest→newest gap in seconds).
+
 Design notes for [challenges/IWC_R3.txt](../challenges/IWC_R3.txt). Tests: `test/solution_tests/IWC/`.
 
 Work **functional**, **unambiguous**, and **Pythonic**; [README working standards](./README.md#working-standards). Pre-deploy: [README — Pre-deploy review](./README.md#pre-deploy-review-landmines-and-over-engineering).
@@ -60,10 +62,13 @@ From the challenge (sizes 1 → 2 → 3):
 
 8. **Stable sort ties** — Equal `(priority, group_earliest, bucket, parsed_ts)` keeps **list order**; R1’s “same second” queue relies on that.
 
+> **Next round:** [IWC_R4.md](./IWC_R4.md) — implement real **`age()`** (oldest→newest gap in seconds).
+
 ## Checklist
 
 - [x] Implement `_bank_statements_tail_bucket` (or equivalent) and extend `dequeue` sort tuple
 - [x] Add `test_iwc_r3_example_deprioritize_bank_statements` (literal timestamps from brief)
 - [x] `pytest` full `test/solution_tests/`
 - [x] Pre-deploy review (README)
-- [ ] **`deploy`**
+- [x] **`deploy`**
+

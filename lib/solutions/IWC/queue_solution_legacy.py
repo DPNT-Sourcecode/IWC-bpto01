@@ -176,7 +176,13 @@ class Queue:
 
     @property
     def age(self):
-        return 0
+        """Seconds between newest and oldest task timestamp; ``0`` if empty or single instant."""
+        if len(self._queue) == 0:
+            return 0
+        timestamps = [self._timestamp_for_task(t) for t in self._queue]
+        oldest = min(timestamps)
+        newest = max(timestamps)
+        return int((newest - oldest).total_seconds())
 
     def purge(self):
         self._queue.clear()
@@ -265,4 +271,5 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
