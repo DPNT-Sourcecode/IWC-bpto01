@@ -1,5 +1,7 @@
 # IWC Round 4 — Queue internal age
 
+> **Next round:** [IWC_R5.md](./IWC_R5.md) — time-sensitive `bank_statements` + FIFO ties (final IWC round).
+
 Design notes for [challenges/IWC_R4.txt](../challenges/IWC_R4.txt). Tests: `test/solution_tests/IWC/`.
 
 Work **functional**, **unambiguous**, and **Pythonic**; [README working standards](./README.md#working-standards). Pre-deploy: [README — Pre-deploy review](./README.md#pre-deploy-review-landmines-and-over-engineering).
@@ -58,4 +60,5 @@ From the challenge:
 - [x] Add `test_iwc_r4_example_queue_age`; refresh IWC tests that assumed age always `0` when inappropriate
 - [x] `pytest` full `test/solution_tests/`
 - [x] Pre-deploy review (README)
-- [ ] **`deploy`**
+- [x] **`deploy`**
+
