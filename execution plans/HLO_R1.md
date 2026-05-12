@@ -1,5 +1,7 @@
 # HLO Round 1 — Hello world
 
+> **Later round:** [HLO_R2.md](./HLO_R2.md) — personalized greeting; overrides R1 behavior in code once you reach that round.
+
 Design notes for [challenges/HLO_R1.txt](../challenges/HLO_R1.txt) (written by the server when the round starts). Executable tests live under `test/solution_tests/`.
 
 Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](./README.md#working-standards) in this folder.
@@ -44,3 +46,4 @@ Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](.
 - [x] Add `test/solution_tests/HLO/test_hello_solution.py`
 - [x] Pytest green for `HLO/`
 - [ ] `deploy` in server console; adjust format if feedback requires it
+
