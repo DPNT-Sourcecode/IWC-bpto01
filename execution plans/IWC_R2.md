@@ -32,9 +32,22 @@ Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](.
 | Tie-breaking | Documented `(timestamp, prefer_existing)` for equal times. |
 | `dequeue` sort key uses raw `timestamp` | Unchanged from legacy; str ISO compares consistently in R1/R2 examples. |
 
+## Final pass — landmines and gotchas
+
+1. **Winner moved to tail** — After dedup, the surviving task is **`append`ed**. If it already lived earlier in `_queue`, its **relative position vs other keys** can change (only matters if server assumes FIFO among unrelated pairs). R2 example and R1 regression tests still pass.
+
+2. **`dequeue` vs `_timestamp_for_task`** — `dequeue` still sorts user batches with **`key=lambda t: t.timestamp`** (raw field), while dedup uses **`_timestamp_for_task`** (parses strings). If the platform ever mixes **`str`** and **`datetime`** on one queue, ordering could disagree with dedup. Today payloads are ISO strings or consistent types.
+
+3. **Tie-break uses object identity** — `0 if t is not task else 1` ties the pool to the **current** `task` argument. That is correct for “prefer incumbent on equal timestamp”; it would be wrong if the runner ever passed a **reused** `TaskSubmission` instance equal to one already in `_queue` (unlikely).
+
+4. **Invariant** — We assume the queue never holds two rows for the same `(user_id, provider)` except transiently inside `_enqueue_respecting_dedup`; after each call, at most one remains.
+
+5. **Unknown provider** — Still no dependency expansion; dedup only touches registered `(user_id, provider)` keys.
+
 ## Checklist
 
 - [x] Implement dedup in `queue_solution_legacy.py`
 - [x] Add R2 example test; R1 tests still pass
 - [x] Pre-deploy review (see README)
 - [ ] **`deploy`**
+
