@@ -27,7 +27,7 @@ Implement `sum(a, b) -> int` for integers **a, b** in **0–100** (inclusive per
 - Parametrized **valid** cases (edges 0 and 100, symmetry, a few interior pairs).
 - **`pytest.raises`** for **non-numeric** operands (e.g. `None`, `str`, list) matching the implementation’s exception type.
 
-From **project top level** (`accelerate_runner/`, next to `doc/`, `lib/`, `test/`):
+From **project top level** (`accelerate_runner/`, next to `execution plans/`, `lib/`, `test/`):
 
 ```powershell
 $env:PYTHONPATH = "lib"; python -m pytest -q test/solution_tests/SUM/
@@ -38,4 +38,3 @@ $env:PYTHONPATH = "lib"; python -m pytest -q test/solution_tests/SUM/
 1. Run `send_command_to_server.py` (with `PYTHONPATH=lib`).
 2. **`start`**, then **`deploy`** when ready.
 3. Watch console for failed requests.
-
