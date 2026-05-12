@@ -1,5 +1,7 @@
 # IWC Round 2 — Task deduplication
 
+> **Next round:** [IWC_R3.md](./IWC_R3.md) — deprioritize `bank_statements` (dequeue order for &lt;3-task users can change vs R2-only narrative).
+
 Design notes for [challenges/IWC_R2.txt](../challenges/IWC_R2.txt). Tests: `test/solution_tests/IWC/`.
 
 Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](./README.md#working-standards). Pre-deploy checklist: [README — Pre-deploy review](./README.md#pre-deploy-review-landmines-and-over-engineering).
@@ -21,7 +23,7 @@ Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](.
 
 ## Tests
 
-- **`test_iwc_r2_example_deduplication`** — mirrors the challenge example (sizes 1, 1, 2; dequeue order `bank_statements` then `id_verification`).
+- **`test_iwc_r2_example_deduplication`** — sizes match IWC_R2; dequeue order follows **IWC_R3** when user has &lt;3 tasks (`id_verification` before `bank_statements`).
 - R1 scenario tests must stay green (regression).
 
 ## Landmines
@@ -44,10 +46,13 @@ Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](.
 
 5. **Unknown provider** — Still no dependency expansion; dedup only touches registered `(user_id, provider)` keys.
 
+> **Next round:** [IWC_R3.md](./IWC_R3.md) — deprioritize `bank_statements`; adjust `dequeue` ordering.
+
 ## Checklist
 
 - [x] Implement dedup in `queue_solution_legacy.py`
 - [x] Add R2 example test; R1 tests still pass
 - [x] Pre-deploy review (see README)
-- [ ] **`deploy`**
+- [x] **`deploy`**
+
 

@@ -60,13 +60,28 @@ def test_iwc_r1_example_dependency_resolution() -> None:
 
 
 def test_iwc_r2_example_deduplication() -> None:
-    """IWC_R2 Example — duplicate (user_id, provider) keeps earliest timestamp; size unchanged."""
+    """IWC_R2 dedup sizes; with IWC_R3, user1 has <3 tasks so idv leaves before bank_statements."""
     run_queue([
         call_enqueue("bank_statements", 1, _TS_NOON).expect(1),
         call_enqueue("bank_statements", 1, _TS_NEWER).expect(1),
         call_enqueue("id_verification", 1, _TS_NEWER).expect(2),
-        call_dequeue().expect("bank_statements", 1),
         call_dequeue().expect("id_verification", 1),
+        call_dequeue().expect("bank_statements", 1),
+    ])
+
+
+def test_iwc_r3_example_deprioritize_bank_statements() -> None:
+    """IWC_R3 Example — bank_statements held back vs other providers / other users."""
+    ts_bs = "2025-10-20 12:00:00"
+    ts_idv = "2025-10-20 12:01:00"
+    ts_ch = "2025-10-20 12:02:00"
+    run_queue([
+        call_enqueue("bank_statements", 1, ts_bs).expect(1),
+        call_enqueue("id_verification", 1, ts_idv).expect(2),
+        call_enqueue("companies_house", 2, ts_ch).expect(3),
+        call_dequeue().expect("id_verification", 1),
+        call_dequeue().expect("companies_house", 2),
+        call_dequeue().expect("bank_statements", 1),
     ])
 
 
@@ -86,3 +101,4 @@ def test_purge_clears_queue() -> None:
     assert q.purge() is True
     assert q.size() == 0
     assert q.dequeue() is None
+

@@ -90,6 +90,15 @@ class Queue:
             return datetime.fromisoformat(timestamp).replace(tzinfo=None)
         return timestamp
 
+    @staticmethod
+    def _bank_statements_tail_bucket(task: TaskSubmission, task_count: dict[int, int]) -> int:
+        """Sort key tier: non-bank_statements=0; Ro3 bank_statements=1; <3 tasks bank_statements=2."""
+        if task.provider != "bank_statements":
+            return 0
+        if task_count[task.user_id] < 3:
+            return 2
+        return 1
+
     def _enqueue_respecting_dedup(self, task: TaskSubmission) -> None:
         """Append ``task`` while enforcing at most one (user_id, provider); keep earliest timestamp."""
         metadata = task.metadata
@@ -122,8 +131,8 @@ class Queue:
         priority_timestamps = {}
         for user_id in user_ids:
             user_tasks = [t for t in self._queue if t.user_id == user_id]
-            earliest_timestamp = sorted(user_tasks, key=lambda t: t.timestamp)[0].timestamp
-            priority_timestamps[user_id] = earliest_timestamp
+            earliest_task = min(user_tasks, key=lambda t: self._timestamp_for_task(t))
+            priority_timestamps[user_id] = earliest_task.timestamp
             task_count[user_id] = len(user_tasks)
 
         for task in self._queue:
@@ -150,6 +159,7 @@ class Queue:
             key=lambda i: (
                 self._priority_for_task(i),
                 self._earliest_group_timestamp_for_task(i),
+                self._bank_statements_tail_bucket(i, task_count),
                 self._timestamp_for_task(i),
             )
         )
@@ -255,3 +265,4 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
