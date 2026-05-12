@@ -40,4 +40,3 @@ $env:PYTHONPATH = "lib"; python -m pytest -q test/solution_tests/SUM/
 1. Run `send_command_to_server.py` (with `PYTHONPATH=lib`).
 2. **`start`**, then **`deploy`** when ready.
 3. Watch console for failed requests.
-

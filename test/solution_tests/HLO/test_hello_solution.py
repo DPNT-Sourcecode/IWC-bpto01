@@ -17,4 +17,3 @@ class TestHello:
     def test_hello_rejects_non_str(self, bad):
         with pytest.raises(TypeError, match="friend_name must be str"):
             HelloSolution().hello(bad)
-

@@ -13,5 +13,3 @@ Natural-language briefs can **sound** like one rule while the **tests** encode a
 - **Read literal phrases carefully** — e.g. “hello to the **world**” meant the exact string `Hello, World!`, not “hello to the **name** you were given.”
 - **Parameters can be red herrings** — an argument may exist for API shape or future rounds while round 1 expects a **fixed** or **special-case** answer.
 - **Use failed deploys as signal** — Expected vs Actual in the console is the ground truth; update the plan doc and tests to match before guessing again.
-
-

@@ -26,4 +26,3 @@ class SumSolution:
         a = _as_int_addend("x", x)
         b = _as_int_addend("y", y)
         return a + b
-

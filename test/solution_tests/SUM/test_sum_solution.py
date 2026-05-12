@@ -48,4 +48,3 @@ class TestSum:
     def test_sum_rejects_non_whole_float(self):
         with pytest.raises(TypeError, match="whole"):
             SumSolution().compute(1.5, 2)
-

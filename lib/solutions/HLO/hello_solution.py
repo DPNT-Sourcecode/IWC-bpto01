@@ -9,5 +9,3 @@ class HelloSolution:
         if not isinstance(friend_name, str):
             raise TypeError(f"friend_name must be str, not {type(friend_name).__name__}")
         return "Hello, World!"
-
-
