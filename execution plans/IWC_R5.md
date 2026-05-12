@@ -65,9 +65,10 @@ If server tests disagree, adjust this definition first (e.g. wall clock vs newes
 
 ## Checklist
 
-- [ ] Confirm stale formula against Example #1 / #2 (adjust if server feedback differs)
-- [ ] Implement detection + sort/FIFO extensions in `queue_solution_legacy.py`
-- [ ] Add `test_iwc_r5_example_one` and `test_iwc_r5_example_two` (or one parametrized table)
+- [x] Confirm stale formula against Example #1 / #2 (adjust if server feedback differs)
+- [x] Implement detection + sort/FIFO extensions in `queue_solution_legacy.py`
+- [x] Add `test_iwc_r5_example_one` and `test_iwc_r5_example_two` (or one parametrized table)
 - [ ] `pytest` full `test/solution_tests/`
 - [ ] Pre-deploy review (README)
 - [ ] **`deploy`** (final IWC submission)
+

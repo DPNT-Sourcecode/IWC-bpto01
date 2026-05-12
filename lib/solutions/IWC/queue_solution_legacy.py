@@ -47,9 +47,14 @@ REGISTERED_PROVIDERS: list[Provider] = [
     ID_VERIFICATION_PROVIDER,
 ]
 
+# IWC_R5: promote bank_statements when (max_queue_ts - task_ts) >= this many seconds.
+STALE_BANK_STATEMENTS_SECONDS = 300
+
+
 class Queue:
     def __init__(self):
         self._queue = []
+        self._enqueue_seq = 0
 
     def _collect_dependencies(self, task: TaskSubmission) -> list[TaskSubmission]:
         provider = next((p for p in REGISTERED_PROVIDERS if p.name == task.provider), None)
@@ -99,6 +104,11 @@ class Queue:
             return 2
         return 1
 
+    @staticmethod
+    def _enqueue_order(task: TaskSubmission) -> int:
+        """FIFO tie-break: lower value was enqueued earlier."""
+        return int(task.metadata.get("enqueue_seq", 0))
+
     def _enqueue_respecting_dedup(self, task: TaskSubmission) -> None:
         """Append ``task`` while enforcing at most one (user_id, provider); keep earliest timestamp."""
         metadata = task.metadata
@@ -113,6 +123,9 @@ class Queue:
             key=lambda t: (self._timestamp_for_task(t), 0 if t is not task else 1),
         )
         self._queue[:] = [t for t in self._queue if (t.user_id, t.provider) != key]
+        if "enqueue_seq" not in winner.metadata:
+            winner.metadata["enqueue_seq"] = self._enqueue_seq
+            self._enqueue_seq += 1
         self._queue.append(winner)
 
     def enqueue(self, item: TaskSubmission) -> int:
@@ -155,14 +168,59 @@ class Queue:
                 metadata["group_earliest_timestamp"] = current_earliest
                 metadata["priority"] = priority_level
 
-        self._queue.sort(
-            key=lambda i: (
-                self._priority_for_task(i),
-                self._earliest_group_timestamp_for_task(i),
-                self._bank_statements_tail_bucket(i, task_count),
-                self._timestamp_for_task(i),
+        max_ts_dt = max(self._timestamp_for_task(t) for t in self._queue)
+        sensitive_bs: list[TaskSubmission] = []
+        min_sensitive_ts = None
+        for t in self._queue:
+            if t.provider != "bank_statements":
+                continue
+            ts_t = self._timestamp_for_task(t)
+            stale = (max_ts_dt - ts_t).total_seconds()
+            if stale >= STALE_BANK_STATEMENTS_SECONDS:
+                sensitive_bs.append(t)
+                if min_sensitive_ts is None or ts_t < min_sensitive_ts:
+                    min_sensitive_ts = ts_t
+
+        sensitive_bs_ids = {id(t) for t in sensitive_bs}
+        for t in self._queue:
+            t.metadata["time_sensitive_bs"] = id(t) in sensitive_bs_ids
+
+        if not sensitive_bs:
+            self._queue.sort(
+                key=lambda i: (
+                    self._priority_for_task(i),
+                    self._earliest_group_timestamp_for_task(i),
+                    self._bank_statements_tail_bucket(i, task_count),
+                    self._timestamp_for_task(i),
+                    Queue._enqueue_order(i),
+                )
             )
-        )
+        else:
+            def _sort_key(task: TaskSubmission) -> tuple:
+                ts = Queue._timestamp_for_task(task)
+                if min_sensitive_ts is not None and ts < min_sensitive_ts:
+                    return (
+                        0,
+                        Queue._priority_for_task(task),
+                        Queue._earliest_group_timestamp_for_task(task),
+                        Queue._bank_statements_tail_bucket(task, task_count),
+                        ts,
+                        Queue._enqueue_order(task),
+                    )
+                is_sensitive = id(task) in sensitive_bs_ids
+                if is_sensitive:
+                    return (1, 0, ts, Queue._enqueue_order(task))
+                return (
+                    1,
+                    1,
+                    Queue._priority_for_task(task),
+                    Queue._earliest_group_timestamp_for_task(task),
+                    Queue._bank_statements_tail_bucket(task, task_count),
+                    ts,
+                    Queue._enqueue_order(task),
+                )
+
+            self._queue.sort(key=_sort_key)
 
         task = self._queue.pop(0)
         return TaskDispatch(
@@ -186,6 +244,7 @@ class Queue:
 
     def purge(self):
         self._queue.clear()
+        self._enqueue_seq = 0
         return True
 
 """
@@ -271,3 +330,4 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
