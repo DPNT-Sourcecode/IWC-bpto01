@@ -2,6 +2,8 @@
 
 Design notes for [challenges/SUM_R1.txt](../challenges/SUM_R1.txt). Executable tests live under `test/solution_tests/`.
 
+Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](./README.md#working-standards) in this folder.
+
 ## Goal
 
 Implement `sum(a, b) -> int` for integers **a, b** in **0–100** (inclusive per challenge text).
@@ -38,3 +40,4 @@ $env:PYTHONPATH = "lib"; python -m pytest -q test/solution_tests/SUM/
 1. Run `send_command_to_server.py` (with `PYTHONPATH=lib`).
 2. **`start`**, then **`deploy`** when ready.
 3. Watch console for failed requests.
+

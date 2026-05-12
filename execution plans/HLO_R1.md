@@ -2,6 +2,8 @@
 
 Design notes for [challenges/HLO_R1.txt](../challenges/HLO_R1.txt) (written by the server when the round starts). Executable tests live under `test/solution_tests/`.
 
+Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](./README.md#working-standards) in this folder.
+
 ## Where things live
 
 | Piece | Location |
@@ -9,7 +11,11 @@ Design notes for [challenges/HLO_R1.txt](../challenges/HLO_R1.txt) (written by t
 | Challenge text (authoritative) | `challenges/HLO_R1.txt` |
 | Your implementation | `lib/solutions/HLO/hello_solution.py` — class `HelloSolution`, method **`hello(self, friend_name)`** |
 | Server wiring | `lib/entry_point_mapping.py` — `hello` → `HelloSolution.hello(*args)` |
-| Local tests (to add) | `test/solution_tests/HLO/test_hello_solution.py` — **no HLO tests exist yet** in this repo |
+| Local tests | `test/solution_tests/HLO/test_hello_solution.py` |
+
+## Chosen message format (iteration 1)
+
+**`Hello, {friend_name}!`** — single line, name interpolated as given. If `deploy` feedback from the server asks for a different shape, change only this string in `hello_solution.py` and update this section plus tests.
 
 ## Spec (from challenge file)
 
@@ -34,7 +40,8 @@ Design notes for [challenges/HLO_R1.txt](../challenges/HLO_R1.txt) (written by t
 
 ## Checklist
 
-- [ ] Implement `hello` in `hello_solution.py`
-- [ ] Add `test/solution_tests/HLO/test_hello_solution.py`
-- [ ] Pytest green for `HLO/`
+- [x] Implement `hello` in `hello_solution.py`
+- [x] Add `test/solution_tests/HLO/test_hello_solution.py`
+- [x] Pytest green for `HLO/`
 - [ ] `deploy` in server console; adjust format if feedback requires it
+
