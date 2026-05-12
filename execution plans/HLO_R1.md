@@ -13,9 +13,9 @@ Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](.
 | Server wiring | `lib/entry_point_mapping.py` — `hello` → `HelloSolution.hello(*args)` |
 | Local tests | `test/solution_tests/HLO/test_hello_solution.py` |
 
-## Chosen message format (iteration 1)
+## Chosen message format (server-confirmed)
 
-**`Hello, {friend_name}!`** — single line, name interpolated as given. If `deploy` feedback from the server asks for a different shape, change only this string in `hello_solution.py` and update this section plus tests.
+**Always return the exact literal `Hello, World!`** — the copy says “hello to the **world**”, not to the supplied name; server tests ignore `friend_name` for the expected string. The parameter is still validated as `str` for a clear contract and local tests.
 
 ## Spec (from challenge file)
 
@@ -44,4 +44,5 @@ Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](.
 - [x] Add `test/solution_tests/HLO/test_hello_solution.py`
 - [x] Pytest green for `HLO/`
 - [ ] `deploy` in server console; adjust format if feedback requires it
+
 

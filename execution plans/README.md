@@ -6,4 +6,12 @@ Human-readable execution plans for challenges live in `execution plans/`. Automa
 - **Unambiguous:** Names, control flow, and error messages should make intent obvious. Document any assumption the server does not spell out (e.g. greeting format) once you lock it in after feedback.
 - **Pythonic:** Follow normal Python style (PEP 8, sensible `snake_case`, clear public APIs). Use concise docstrings where they help a reader; keep modules and functions focused.
 
+## Spec literacy (warmup lesson)
+
+Natural-language briefs can **sound** like one rule while the **tests** encode another.
+
+- **Read literal phrases carefully** — e.g. “hello to the **world**” meant the exact string `Hello, World!`, not “hello to the **name** you were given.”
+- **Parameters can be red herrings** — an argument may exist for API shape or future rounds while round 1 expects a **fixed** or **special-case** answer.
+- **Use failed deploys as signal** — Expected vs Actual in the console is the ground truth; update the plan doc and tests to match before guessing again.
+
 
