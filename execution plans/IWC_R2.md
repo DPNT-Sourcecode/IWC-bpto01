@@ -54,5 +54,3 @@ Work **functional**, **unambiguous**, and **Pythonic**; details in [README.md](.
 - [x] Add R2 example test; R1 tests still pass
 - [x] Pre-deploy review (see README)
 - [x] **`deploy`**
-
-

@@ -115,5 +115,3 @@ def test_purge_clears_queue() -> None:
     assert q.purge() is True
     assert q.size() == 0
     assert q.dequeue() is None
-
-

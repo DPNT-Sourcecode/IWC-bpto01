@@ -71,4 +71,3 @@ From the challenge (sizes 1 → 2 → 3):
 - [x] `pytest` full `test/solution_tests/`
 - [x] Pre-deploy review (README)
 - [x] **`deploy`**
-
