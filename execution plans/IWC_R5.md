@@ -46,10 +46,7 @@ If server tests disagree, adjust this definition first (e.g. wall clock vs newes
 
 1. **Hook point** — Spec says: *“While dequeuing, **before** the queue is ordered, the system must check…”* → implement detection in **`dequeue`**, **before** the existing **`sort`**, on a copy of the logic or in the metadata pass you already have.
 2. **Mark candidates** — For each `bank_statements` row, compute **`stale_seconds`** vs **`max_ts`**; if `>= 300`, set a **per-dequeue** flag on `metadata` (e.g. `time_sensitive_bs: True`) or derive an extra **sort key tier** so promoted rows bubble appropriately **without** breaking older-timestamp constraints.
-3. **Sort key** — Extend the current tuple `(priority, group_earliest, bs_bucket, timestamp)` carefully:
-   - Promoted stale BS must be able to beat **higher-priority** rows that are **newer in timestamp** than the BS (per example).
-   - Non–`bank_statements` rows with **older** `timestamp` than a given BS must still sort **before** that BS.
-   - When two **promoted** (or tied) rows need ordering, preserve **FIFO**: stable sort + **enqueue order index** stored at `enqueue` time (`metadata.setdefault("enqueue_seq", next_counter)`) is the usual trick.
+3. **Sort key** — When **any** stale `bank_statements` row exists, use **timestamp-first** ordering so a sensitive BS at time **T** cannot sort before a task with timestamp **&lt; T** (this failed with a single “sensitive tier beats all non-sensitive” prefix when multiple sensitive BS had different timestamps). Within the same instant, lane **`0`** = time-sensitive BS (then `enqueue_seq`), lane **`1`** = everyone else (then legacy Ro3 / R3 tuple + `enqueue_seq`). When **no** stale BS, keep the legacy `(priority, group_earliest, bs_bucket, timestamp, enqueue_seq)` sort unchanged.
 4. **FIFO counter** — Add a monotonic **`Queue._enqueue_seq`** incremented on each successful logical enqueue (after dedup append) so every `TaskSubmission` carries stable order for ties.
 5. **Tests** — Encode **Example #1** and **Example #2** full dequeue sequences from [`challenges/IWC_R5.txt`](../challenges/IWC_R5.txt) with literal timestamps; keep **IWC_R1–R4** regression tests green.
 
@@ -61,6 +58,9 @@ If server tests disagree, adjust this definition first (e.g. wall clock vs newes
 | **Breaking R3 / Ro3 / dedup** | Promotion is an **extra** layer; keep existing helpers; add tests, don’t delete R1–R4 coverage. |
 | **FIFO only “when spec says tie”** | Example #2 same timestamp BS — need **explicit sequence** key; do not rely on Python `list.sort` stability alone unless you also prove it matches enqueue order after dedup moves. |
 | **300 seconds inclusive?** | Spec says “5 minutes **or more**” → treat **`>= 300`** as sensitive (confirm with tests). |
+| **`min_sensitive_ts` / “sensitive beats all” tier** | A sensitive BS at **12:10** must **not** sort before a non-BS at **12:05**; avoid a flat `(sensitive_lane, …)` that ranks every sensitive row ahead of every non-sensitive row regardless of timestamps. Prefer **timestamp-primary** keys whenever the stale-BS path is active. |
+| **Sort reads `time_sensitive_bs`** | After the detection pass, **`list.sort` should branch on `task.metadata["time_sensitive_bs"]`** so the “check then order” pipeline is visible in one place. |
+| **Same timestamp: sensitive BS vs other** | With timestamp-first keys, same instant uses lane **0** (sensitive BS) before lane **1** (others). The brief does not spell this out; if **`deploy`** disagrees, flip lane order at equal `ts` or add explicit FIFO-only for that case per **Expected vs Actual**. |
 | **`age()` metric** | Still global max−min per R4; do not confuse with **per-task stale** unless a test ties them together. |
 
 ## Checklist
@@ -68,7 +68,8 @@ If server tests disagree, adjust this definition first (e.g. wall clock vs newes
 - [x] Confirm stale formula against Example #1 / #2 (adjust if server feedback differs)
 - [x] Implement detection + sort/FIFO extensions in `queue_solution_legacy.py`
 - [x] Add `test_iwc_r5_example_one` and `test_iwc_r5_example_two` (or one parametrized table)
-- [ ] `pytest` full `test/solution_tests/`
+- [x] `pytest` full `test/solution_tests/`
 - [ ] Pre-deploy review (README)
 - [ ] **`deploy`** (final IWC submission)
+
 

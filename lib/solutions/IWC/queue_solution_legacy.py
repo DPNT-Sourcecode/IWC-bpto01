@@ -170,7 +170,6 @@ class Queue:
 
         max_ts_dt = max(self._timestamp_for_task(t) for t in self._queue)
         sensitive_bs: list[TaskSubmission] = []
-        min_sensitive_ts = None
         for t in self._queue:
             if t.provider != "bank_statements":
                 continue
@@ -178,12 +177,11 @@ class Queue:
             stale = (max_ts_dt - ts_t).total_seconds()
             if stale >= STALE_BANK_STATEMENTS_SECONDS:
                 sensitive_bs.append(t)
-                if min_sensitive_ts is None or ts_t < min_sensitive_ts:
-                    min_sensitive_ts = ts_t
 
-        sensitive_bs_ids = {id(t) for t in sensitive_bs}
         for t in self._queue:
-            t.metadata["time_sensitive_bs"] = id(t) in sensitive_bs_ids
+            t.metadata["time_sensitive_bs"] = False
+        for t in sensitive_bs:
+            t.metadata["time_sensitive_bs"] = True
 
         if not sensitive_bs:
             self._queue.sort(
@@ -196,27 +194,18 @@ class Queue:
                 )
             )
         else:
+            # Timestamp-primary while any stale BS exists: a sensitive BS at T must not sort
+            # before tasks with timestamp < T (R5 “older timestamp” wall across *all* rows).
             def _sort_key(task: TaskSubmission) -> tuple:
                 ts = Queue._timestamp_for_task(task)
-                if min_sensitive_ts is not None and ts < min_sensitive_ts:
-                    return (
-                        0,
-                        Queue._priority_for_task(task),
-                        Queue._earliest_group_timestamp_for_task(task),
-                        Queue._bank_statements_tail_bucket(task, task_count),
-                        ts,
-                        Queue._enqueue_order(task),
-                    )
-                is_sensitive = id(task) in sensitive_bs_ids
-                if is_sensitive:
-                    return (1, 0, ts, Queue._enqueue_order(task))
+                if task.metadata.get("time_sensitive_bs"):
+                    return (ts, 0, Queue._enqueue_order(task))
                 return (
-                    1,
+                    ts,
                     1,
                     Queue._priority_for_task(task),
                     Queue._earliest_group_timestamp_for_task(task),
                     Queue._bank_statements_tail_bucket(task, task_count),
-                    ts,
                     Queue._enqueue_order(task),
                 )
 
@@ -330,4 +319,5 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 

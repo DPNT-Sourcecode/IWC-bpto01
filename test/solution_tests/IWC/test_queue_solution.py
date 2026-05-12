@@ -125,6 +125,20 @@ def test_iwc_r5_example_two_fifo_same_timestamp_bs() -> None:
     ])
 
 
+def test_iwc_r5_older_non_bs_before_later_sensitive_bs() -> None:
+    """Stale BS must not pass non-BS tasks with strictly older timestamps (timestamp wall)."""
+    run_queue([
+        call_enqueue("bank_statements", 1, "2025-10-20 12:00:00").expect(1),
+        call_enqueue("id_verification", 2, "2025-10-20 12:05:00").expect(2),
+        call_enqueue("bank_statements", 3, "2025-10-20 12:10:00").expect(3),
+        call_enqueue("companies_house", 4, "2025-10-20 12:15:00").expect(4),
+        call_dequeue().expect("bank_statements", 1),
+        call_dequeue().expect("id_verification", 2),
+        call_dequeue().expect("bank_statements", 3),
+        call_dequeue().expect("companies_house", 4),
+    ])
+
+
 def test_dequeue_empty_returns_none() -> None:
     q = QueueSolutionEntrypoint()
     assert q.age() == 0
@@ -143,4 +157,5 @@ def test_purge_clears_queue() -> None:
     assert q.purge() is True
     assert q.size() == 0
     assert q.dequeue() is None
+
 
